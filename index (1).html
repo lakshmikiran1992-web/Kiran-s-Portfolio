@@ -1,0 +1,1268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kiran Mani Teja — Inside the Sketchbook</title>
+<script type="text/javascript" src="https://gc.kis.v2.scr.kaspersky-labs.com/FD126C42-EBFA-4E12-B309-BB3FDD723AC1/main.js?attr=tmPQID51BzFlbMOTThQVgUdj4g0FgAeCE3cL7U-oZaHSa4Z6dAZz2uyX4zUQbHt2zbJ191vhOynN-A5AFtN7xMBdrEaQJLMsO8vXpwywmdtvRqyc2ehVZqVV7gATaxld5NXS5WM3u4zfNTUp9MXzVw" charset="UTF-8"></script><link rel="stylesheet" crossorigin="anonymous" href="https://gc.kis.v2.scr.kaspersky-labs.com/E3E8934C-235A-4B0E-825A-35A08381A191/abn/main.css?attr=aHR0cHM6Ly9zcnYxMTEzLWZpbGVzLmhzdGdyLmlvL2FkMGEwY2ViNGMzNWUxMzMvYXBpL3Jhdy9wdWJsaWNfaHRtbC9pbmRleC5odG1sPw"/><style>
+@import url('https://fonts.googleapis.com/css2?family=Caveat:wght@400;600;700&family=Patrick+Hand&display=swap');
+
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --ink:#1a1208;--paper:#f5f0e8;--paper2:#ede8d6;
+  --pencil:#8b7355;--red:#c0392b;--blue:#2c5f8a;
+  --yellow:#e8b84b;--green:#4a7c59;--purple:#6b4c8a;
+}
+html,body{width:100%;height:100%;overflow:hidden;background:#0e0b06;cursor:none;}
+canvas#bg{position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;}
+
+/* ── CURSOR ── */
+#cur{position:fixed;top:0;left:0;pointer-events:none;z-index:9999;width:32px;height:32px;transform:translate(-50%,-50%);transition:width .15s,height .15s;}
+#cur.hover{width:44px;height:44px;}
+
+/* ── LOADER ── */
+#loader{position:fixed;inset:0;z-index:8000;background:var(--paper);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.8rem;font-family:'Caveat',cursive;transition:opacity .7s;}
+#loader.fade{opacity:0;pointer-events:none;}
+#loader-title{font-size:clamp(1.8rem,5vw,3rem);color:var(--ink);animation:wob 1.2s ease infinite;}
+#loader-sub{font-size:1.3rem;color:var(--pencil);}
+#lbar-wrap{width:min(300px,80vw);height:18px;border:3px solid var(--ink);border-radius:50px;overflow:hidden;background:var(--paper2);}
+#lbar{height:100%;width:0%;background:var(--ink);border-radius:50px;transition:width .12s linear;}
+#lmsg{font-size:1rem;color:var(--pencil);min-height:1.4rem;}
+.loader-doodle{position:absolute;font-size:2rem;animation:float 3s ease infinite;}
+@keyframes wob{0%,100%{transform:rotate(-1.5deg)}50%{transform:rotate(1.5deg)}}
+@keyframes float{0%,100%{transform:translateY(0) rotate(-5deg)}50%{transform:translateY(-12px) rotate(5deg)}}
+
+/* ── HUD ── */
+#hud{position:fixed;top:0;left:0;right:0;z-index:300;padding:1rem 1.4rem;display:flex;align-items:center;justify-content:space-between;pointer-events:none;}
+.hud-logo{font-family:'Caveat',cursive;font-size:1.8rem;font-weight:700;color:var(--paper);text-shadow:3px 3px 0 rgba(0,0,0,.5);pointer-events:auto;cursor:pointer;letter-spacing:-.02em;}
+.hud-logo:hover{color:var(--yellow);}
+#compass{font-family:'Caveat',cursive;font-size:1rem;color:var(--paper);background:rgba(10,8,4,.6);border:2px solid rgba(245,240,232,.4);border-radius:8px;padding:.3rem .8rem;backdrop-filter:blur(4px);}
+
+/* ── SIDE NAV ── */
+#sidenav{position:fixed;left:1.2rem;top:50%;transform:translateY(-50%);z-index:300;display:flex;flex-direction:column;gap:.7rem;align-items:center;}
+.snav{width:12px;height:12px;border-radius:50%;border:2.5px solid rgba(245,240,232,.6);background:transparent;cursor:pointer;transition:all .25s;position:relative;}
+.snav::after{content:attr(data-label);position:absolute;left:22px;top:50%;transform:translateY(-50%);font-family:'Caveat',cursive;font-size:.85rem;color:var(--paper);white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .2s;background:rgba(10,8,4,.6);padding:.15rem .5rem;border-radius:4px;}
+.snav:hover::after{opacity:1;}
+.snav.active{background:var(--paper);border-color:var(--paper);transform:scale(1.25);}
+.snav:hover{background:rgba(245,240,232,.5);}
+
+/* ── MINIMAP ── */
+#minimap{position:fixed;bottom:1.4rem;right:1.4rem;z-index:300;width:110px;background:rgba(245,240,232,.95);border:2.5px solid var(--ink);border-radius:8px;padding:.6rem .5rem .5rem;font-family:'Caveat',cursive;box-shadow:3px 3px 0 var(--ink);}
+#minimap canvas{width:100%;display:block;border:1.5px solid var(--pencil);border-radius:3px;}
+.mm-label{text-align:center;font-size:.7rem;color:var(--pencil);margin-top:.3rem;display:block;}
+
+/* ── SCROLL HINT ── */
+#scroll-hint{position:fixed;bottom:1.8rem;left:50%;transform:translateX(-50%);z-index:300;text-align:center;font-family:'Caveat',cursive;font-size:1rem;color:var(--paper);pointer-events:none;transition:opacity .5s;}
+#scroll-hint .arrow{display:block;font-size:1.8rem;animation:bounce .9s ease infinite;}
+@keyframes bounce{0%,100%{transform:translateX(0) translateY(0)}50%{transform:translateX(0) translateY(-8px)}}
+
+/* ── SPEECH BUBBLE ── */
+#speech{position:fixed;bottom:5.5rem;left:1.5rem;z-index:305;background:var(--paper);border:2.5px solid var(--ink);border-radius:14px 14px 14px 2px;padding:.6rem 1rem;max-width:230px;font-family:'Caveat',cursive;font-size:1.1rem;color:var(--ink);box-shadow:3px 3px 0 var(--ink);opacity:0;pointer-events:none;transition:opacity .35s,transform .35s;transform:translateY(6px)scale(.95);}
+#speech.show{opacity:1;transform:translateY(0)scale(1);}
+#speech::before{content:'';position:absolute;bottom:-12px;left:14px;border:6px solid transparent;border-top-color:var(--ink);}
+#speech::after{content:'';position:absolute;bottom:-9px;left:15px;border:5px solid transparent;border-top-color:var(--paper);z-index:1;}
+
+/* ── TOAST ── */
+#toast{position:fixed;top:1.5rem;left:50%;z-index:400;transform:translateX(-50%) translateY(-90px);background:var(--yellow);border:2.5px solid var(--ink);border-radius:8px;padding:.5rem 1.3rem;font-family:'Caveat',cursive;font-size:1.15rem;color:var(--ink);box-shadow:4px 4px 0 var(--ink);transition:transform .4s cubic-bezier(.34,1.56,.64,1);}
+#toast.show{transform:translateX(-50%) translateY(0);}
+
+/* ── PANELS ── */
+.panel{position:fixed;inset:0;z-index:500;display:flex;align-items:center;justify-content:center;background:rgba(10,8,4,.85);opacity:0;pointer-events:none;transition:opacity .35s;backdrop-filter:blur(3px);}
+.panel.open{opacity:1;pointer-events:all;}
+.pinner{position:relative;background:var(--paper);border:3px solid var(--ink);border-radius:3px;max-width:660px;width:92%;max-height:85vh;overflow-y:auto;padding:2rem 2.2rem 1.8rem;box-shadow:10px 10px 0 var(--ink);font-family:'Caveat',cursive;}
+/* tape strip top */
+.pinner::before{content:'OPEN';position:absolute;top:-14px;left:50%;transform:translateX(-50%);background:var(--yellow);border:2px solid var(--ink);padding:.1rem .8rem;font-family:'Caveat',cursive;font-size:.85rem;color:var(--ink);border-radius:2px;}
+.pbtn{position:sticky;top:0;float:right;background:none;border:2px solid var(--ink);border-radius:50%;width:32px;height:32px;font-size:1.1rem;cursor:pointer;font-family:'Caveat',cursive;font-weight:700;color:var(--ink);transition:transform .2s,background .2s;line-height:1;margin-left:1rem;}
+.pbtn:hover{background:var(--ink);color:var(--paper);transform:rotate(90deg);}
+.pinner h2{font-size:2.1rem;color:var(--ink);margin-bottom:.5rem;line-height:1.1;}
+.pinner h3{font-size:1.5rem;color:var(--blue);margin:.9rem 0 .3rem;border-bottom:2px dashed var(--pencil);padding-bottom:.2rem;}
+.pinner p{font-size:1.1rem;line-height:1.65;color:var(--pencil);margin-bottom:.7rem;}
+.pinner ul{margin-bottom:.8rem;}
+.pinner li{font-size:1.05rem;color:var(--pencil);margin:.3rem 0;list-style:none;padding-left:1.4rem;position:relative;}
+.pinner li::before{content:'✏';position:absolute;left:0;}
+.tag{display:inline-block;font-size:.9rem;padding:.15rem .6rem;border:2px solid var(--ink);border-radius:20px;margin:.2rem;color:var(--ink);font-family:'Caveat',cursive;}
+.tag.r{background:#fce4e4;}.tag.b{background:#deeaf4;}.tag.g{background:#dff0e4;}.tag.y{background:#fdf4d4;}.tag.p{background:#f0e6f8;}
+.pinner a{color:var(--blue);font-size:1.1rem;}
+.pcard{background:var(--paper2);border:2px solid var(--pencil);border-radius:6px;padding:.8rem 1rem;margin:.6rem 0;position:relative;}
+.pcard::before{content:'';position:absolute;top:6px;left:-4px;width:8px;height:8px;background:var(--red);border-radius:50%;border:1.5px solid var(--ink);}
+.pcard h4{font-size:1.25rem;color:var(--ink);margin-bottom:.2rem;}
+.pcard p{font-size:1rem;margin-bottom:.4rem;}
+.egg-box{background:var(--yellow);border:2px dashed var(--ink);border-radius:6px;padding:.7rem 1rem;margin:.8rem 0;font-size:1.05rem;animation:wob .7s ease infinite;}
+.cta-btn{display:inline-block;margin-top:.6rem;padding:.5rem 1.4rem;background:var(--ink);color:var(--paper);font-family:'Caveat',cursive;font-size:1.1rem;border-radius:4px;border:none;cursor:pointer;text-decoration:none;box-shadow:3px 3px 0 var(--pencil);transition:transform .15s,box-shadow .15s;}
+.cta-btn:hover{transform:translate(-2px,-2px);box-shadow:5px 5px 0 var(--pencil);}
+
+/* ── PROGRESS BAR ── */
+#progress-bar{position:fixed;top:0;left:0;height:3px;background:var(--yellow);z-index:600;width:0%;transition:width .1s linear;box-shadow:0 0 8px var(--yellow);}
+
+/* ── KEY HINT ── */
+#keyhint{position:fixed;bottom:1.4rem;left:1.4rem;font-family:'Caveat',cursive;font-size:.85rem;color:rgba(245,240,232,.5);z-index:200;pointer-events:none;}
+
+/* ── SECTION OVERLAY ── */
+#sec-overlay{position:fixed;inset:0;pointer-events:none;z-index:40;}
+</style>
+</head>
+<body>
+
+<!-- LOADER -->
+<div id="loader">
+  <div class="loader-doodle" style="top:10%;left:8%;animation-delay:.2s">✏️</div>
+  <div class="loader-doodle" style="top:15%;right:12%;animation-delay:.7s">🎨</div>
+  <div class="loader-doodle" style="bottom:18%;left:15%;animation-delay:.4s">📐</div>
+  <div class="loader-doodle" style="bottom:12%;right:10%;animation-delay:1s">⭐</div>
+  <p id="loader-title">🎨 Opening the Sketchbook…</p>
+  <p id="loader-sub">Kiran's mind is waking up</p>
+  <div id="lbar-wrap"><div id="lbar"></div></div>
+  <p id="lmsg">✏ sketching the hallways…</p>
+</div>
+
+<!-- CURSOR -->
+<svg id="cur" viewBox="0 0 32 32" fill="none">
+  <path d="M4 4 L26 13 L15.5 16 L12 27 Z" fill="#1a1208" stroke="#f5f0e8" stroke-width="1.8" stroke-linejoin="round"/>
+  <circle cx="12.5" cy="27" r="2" fill="#e8b84b"/>
+</svg>
+
+<!-- CANVAS -->
+<canvas id="bg"></canvas>
+
+<!-- SECTION OVERLAY (2D drawings) -->
+<canvas id="sec-overlay"></canvas>
+
+<!-- PROGRESS BAR -->
+<div id="progress-bar"></div>
+
+<!-- HUD -->
+<div id="hud">
+  <div class="hud-logo" onclick="openP('about')" title="About Me">KMT ✏</div>
+  <div id="compass">📍 Entrance Hall</div>
+</div>
+
+<!-- SIDE NAV -->
+<div id="sidenav">
+  <div class="snav active" data-label="Entrance" onclick="goTo(0)"></div>
+  <div class="snav" data-label="About Me"  onclick="goTo(1)"></div>
+  <div class="snav" data-label="Projects"  onclick="goTo(2)"></div>
+  <div class="snav" data-label="Skills"    onclick="goTo(3)"></div>
+  <div class="snav" data-label="Contact"   onclick="goTo(4)"></div>
+</div>
+
+<!-- MINIMAP -->
+<div id="minimap">
+  <canvas id="mmcanvas" width="90" height="110"></canvas>
+  <span class="mm-label" id="mm-label">you are here</span>
+</div>
+
+<!-- SCROLL HINT -->
+<div id="scroll-hint">
+  <span class="arrow">↓</span>
+  scroll or use ↑↓ keys
+</div>
+
+<!-- SPEECH BUBBLE -->
+<div id="speech"></div>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<!-- KEY HINT -->
+<div id="keyhint">↑↓ keys • scroll • click objects</div>
+
+<!-- ══════════ PANELS ══════════ -->
+
+<!-- ABOUT -->
+<div class="panel" id="p-about">
+<div class="pinner">
+  <button class="pbtn" onclick="closeP('about')">✕</button>
+  <h2>👋 Hey, I'm Kiran!</h2>
+  <p>Self-taught <strong>web developer</strong>, <strong>AI agent builder</strong> & no-code automation wizard from <strong>Rajahmundry, Andhra Pradesh 🇮🇳</strong></p>
+  <p>I run <strong>E-Promotix</strong> — a freelance studio where cinematic web experiences, smart automations, and AI-powered tools get shipped fast. I also train students at <strong>Cyber World Computer Education</strong>, a government-recognised IT institute.</p>
+  <p>My real superpower? I'm the <em>architect</em>. I direct AI tools to build things that most devs would take weeks on — in days. No traditional coding background. Just vision, velocity, and the right tools.</p>
+  <div>
+    <span class="tag b">Web Dev</span><span class="tag p">AI Agents</span><span class="tag g">No-Code Automation</span>
+    <span class="tag y">Three.js / 3D Web</span><span class="tag r">Digital Marketing</span><span class="tag b">SEO</span>
+  </div>
+  <h3>Where I Am</h3>
+  <p>📍 Rajahmundry, AP · <strong>Open to full-time remote roles</strong> — India, USA, UK</p>
+  <p>🎓 Trainer at Cyber World Computer Education · 🏢 Founder, E-Promotix</p>
+  <button class="cta-btn" onclick="closeP('about');goTo(4)">Let's work together →</button>
+</div>
+</div>
+
+<!-- PROJECTS -->
+<div class="panel" id="p-projects">
+<div class="pinner">
+  <button class="pbtn" onclick="closeP('projects')">✕</button>
+  <h2>🗂 Things I've Shipped</h2>
+  <p>Each one started as a wild idea. Here's what made it out of the sketchbook:</p>
+
+  <div class="pcard">
+    <h4>🎭 Cinematic 3D Portfolio</h4>
+    <p>Three.js + GSAP + Web Speech API + Gemini talking avatar. Deployed via Netlify Drop — zero setup.</p>
+    <div><span class="tag b">Three.js</span><span class="tag b">GSAP</span><span class="tag g">Netlify</span><span class="tag p">Gemini API</span></div>
+  </div>
+  <div class="pcard">
+    <h4>📱 Voice Social Media AI Agent</h4>
+    <p>LinkedIn & Instagram personal brand bot with voice I/O. Vercel-deployed, converted to Android APK via GoNative. One of my flagship shipped projects.</p>
+    <div><span class="tag r">Voice I/O</span><span class="tag g">Vercel</span><span class="tag b">GoNative APK</span></div>
+  </div>
+  <div class="pcard">
+    <h4>⚡ LinkedIn Automation Pipeline</h4>
+    <p>Zapier → Buffer + Gemini API code step. AI-generated posts to a US client's company page, weekdays 8 AM Central Time — fully hands-off.</p>
+    <div><span class="tag y">Zapier</span><span class="tag y">Buffer</span><span class="tag p">Gemini API</span></div>
+  </div>
+  <div class="pcard">
+    <h4>🤖 Jarvis-Style AI Assistant</h4>
+    <p>Arc reactor UI, Claude API, voice I/O, localStorage memory. Single-file HTML — drop it in Netlify and it just works.</p>
+    <div><span class="tag p">Claude API</span><span class="tag b">Voice I/O</span><span class="tag g">Single-file HTML</span></div>
+  </div>
+  <div class="pcard">
+    <h4>🏫 Cyber World Computer Education Site</h4>
+    <p>Full SPA — navy/orange palette, 5 pages, 20,000+ students, placement assistance page, E-Promotix footer credit.</p>
+    <div><span class="tag b">HTML/CSS/JS</span><span class="tag g">SPA</span></div>
+  </div>
+  <div class="pcard">
+    <h4>🛕 Surya Peetam Trust</h4>
+    <p>Bilingual Telugu/English temple site for Gokavaram, East Godavari. Multi-file ZIP delivered for Hostinger upload.</p>
+    <div><span class="tag y">Bilingual</span><span class="tag g">Hostinger</span></div>
+  </div>
+  <div class="pcard">
+    <h4>🔍 SEO Agent for Bharath Defence Academy</h4>
+    <p>Gemini API-powered SEO automation. Deployed to Vercel via GitHub for E-Promotix client.</p>
+    <div><span class="tag p">Gemini API</span><span class="tag g">Vercel/GitHub</span></div>
+  </div>
+  <div class="pcard">
+    <h4>👔 P. Nanda Krishna Portfolio</h4>
+    <p>Clean portfolio for an IT recruitment specialist. Live at nandukrish.in</p>
+    <div><span class="tag b"><a href="https://nandukrish.in" target="_blank">nandukrish.in</a></span></div>
+  </div>
+</div>
+</div>
+
+<!-- SKILLS -->
+<div class="panel" id="p-skills">
+<div class="pinner">
+  <button class="pbtn" onclick="closeP('skills')">✕</button>
+  <h2>🛠 The Toolbox</h2>
+  <p>I don't write code from scratch — I architect it. These are the tools I direct:</p>
+  <h3>🖥 Dev & Design</h3>
+  <div>
+    <span class="tag b">HTML/CSS/JS</span><span class="tag b">WordPress</span><span class="tag b">Webflow</span>
+    <span class="tag b">ZipWP</span><span class="tag b">Spline</span><span class="tag b">Three.js</span>
+    <span class="tag b">GSAP</span><span class="tag b">WebGL</span><span class="tag b">Canva</span>
+  </div>
+  <h3>🤖 AI & Automation</h3>
+  <div>
+    <span class="tag p">Claude API</span><span class="tag p">Gemini API</span><span class="tag p">ChatGPT</span>
+    <span class="tag p">n8n</span><span class="tag p">Zapier</span><span class="tag p">NotebookLM</span>
+    <span class="tag p">Julius AI</span><span class="tag p">Buffer</span>
+  </div>
+  <h3>📈 Marketing & SEO</h3>
+  <div>
+    <span class="tag g">Google Search Console</span><span class="tag g">Google Ads</span>
+    <span class="tag g">XML Sitemaps</span><span class="tag g">On-page SEO</span>
+  </div>
+  <h3>🚀 Deploy & Infra</h3>
+  <div>
+    <span class="tag y">Netlify Drop</span><span class="tag y">Vercel</span><span class="tag y">Supabase</span>
+    <span class="tag y">Hostinger</span><span class="tag y">GoNative</span><span class="tag y">GitHub</span>
+    <span class="tag y">Proton Stack</span>
+  </div>
+  <h3>🎓 Also</h3>
+  <div>
+    <span class="tag r">Real Estate Marketing</span><span class="tag r">Digital Strategy</span>
+    <span class="tag r">Student Training</span><span class="tag r">Client Management</span>
+  </div>
+</div>
+</div>
+
+<!-- CONTACT -->
+<div class="panel" id="p-contact">
+<div class="pinner">
+  <button class="pbtn" onclick="closeP('contact')">✕</button>
+  <h2>✉ Let's Build Something</h2>
+  <p>I'm actively looking for <strong>full-time remote roles</strong> combining web development, AI agent building, and no-code automation.</p>
+  <p>India · USA · UK — all open. Let's make something weird and wonderful together.</p>
+  <h3>📬 Reach Me</h3>
+  <p>📧 <a href="mailto:kiran@e-promotix.com">kiran@e-promotix.com</a></p>
+  <p>🌐 <a href="https://e-promotix.com" target="_blank">e-promotix.com</a></p>
+  <p>💼 Open to: Web Dev + AI roles · Automation Consulting · Freelance Projects</p>
+  <div class="egg-box" id="contact-egg" style="display:none">
+    🎉 <strong>You made it to the end of the hallway!</strong> You found the secret door. Legend.
+  </div>
+  <a href="mailto:kiran@e-promotix.com" class="cta-btn">Say hello →</a>
+</div>
+</div>
+
+<!-- EASTER EGG -->
+<div class="panel" id="p-egg">
+<div class="pinner">
+  <button class="pbtn" onclick="closeP('egg')">✕</button>
+  <h2>🥚 You Found the Secret Room!</h2>
+  <p>These are Kiran's real studio notes, right now:</p>
+  <ul>
+    <li>Rebuilding LinkedIn automation with Gemini API code step</li>
+    <li>Hunting for full-time remote AI+Web roles globally</li>
+    <li>Teaching students at Cyber World Computer Education</li>
+    <li>Maintaining client sites: chittigroups.in, computergirls.online, nandukrish.in</li>
+    <li>This portfolio was built inside Claude artifacts (meta 🤯)</li>
+    <li>Fun fact: he uses Proton Mail, VPN & Pass for everything</li>
+  </ul>
+  <div class="egg-box">🏆 Achievement: <strong>Curiosity Wins</strong> — you clicked the floating doodles!</div>
+</div>
+</div>
+
+<!-- KONAMI EGG -->
+<div class="panel" id="p-konami">
+<div class="pinner">
+  <button class="pbtn" onclick="closeP('konami')">✕</button>
+  <h2>🕹 KONAMI CODE!</h2>
+  <p>↑ ↑ ↓ ↓ ← → ← → B A — you really know your stuff.</p>
+  <div class="egg-box">🎮 Achievement: <strong>Old School Gamer</strong> — respect.</div>
+  <p>Here's a secret: Kiran's dream stack is Three.js + Claude API + n8n + Netlify. That's it. That's the whole thing.</p>
+</div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+// ════════════════════════════════════════════════════════
+//   KIRAN MANI TEJA — COMPLETE SKETCHBOOK WORLD v2
+// ════════════════════════════════════════════════════════
+
+const WW = ()=>window.innerWidth, WH = ()=>window.innerHeight;
+let W = WW(), H = WH();
+let scrollT = 0, scrollC = 0; // target / current
+const SECTIONS = 5;
+let curSec = 0;
+const eggs = new Set();
+
+// ─── Utility ───
+const rnd = (a,b) => a + Math.random()*(b-a);
+const clamp = (v,a,b) => Math.max(a,Math.min(b,v));
+const lerp = (a,b,t) => a + (b-a)*t;
+
+// ─── Cursor ───
+const curEl = document.getElementById('cur');
+let mx=W/2, my=H/2;
+document.addEventListener('mousemove', e=>{
+  mx=e.clientX; my=e.clientY;
+  curEl.style.left=mx+'px'; curEl.style.top=my+'px';
+});
+document.addEventListener('mouseover', e=>{
+  if(e.target.matches('button,[onclick],a,.snav,.hud-logo,.pinner *'))
+    curEl.classList.add('hover');
+  else curEl.classList.remove('hover');
+});
+
+// ─── Speech ───
+const speechEl = document.getElementById('speech');
+let speechTimer;
+const QUIPS = [
+  "Welcome! You're walking through my mind 🧠",
+  "I built everything you see with AI + stubbornness 😄",
+  "Psst — click those floating doodles! 👆",
+  "Every tool I use is free or cheap. Gotta love that.",
+  "You found the contact room! Let's chat~ 🚀",
+  "↑↓ keys work too! Or just scroll.",
+  "Three.js + WebGL = this whole hallway. Wild right?",
+];
+function say(text, dur=4200){
+  clearTimeout(speechTimer);
+  speechEl.textContent = text;
+  speechEl.classList.add('show');
+  speechTimer = setTimeout(()=>speechEl.classList.remove('show'), dur);
+}
+
+// ─── Toast ───
+const toastEl = document.getElementById('toast');
+let toastTimer;
+function toast(msg){
+  clearTimeout(toastTimer);
+  toastEl.textContent = '🥚 '+msg;
+  toastEl.classList.add('show');
+  toastTimer = setTimeout(()=>toastEl.classList.remove('show'), 3200);
+}
+
+// ─── Panels ───
+function openP(id){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('open'));
+  const el = document.getElementById('p-'+id);
+  if(el) el.classList.add('open');
+  if(id==='contact'){
+    document.getElementById('contact-egg').style.display = 'block';
+    if(!eggs.has('contact')){ eggs.add('contact'); toast('Secret door opened!'); }
+  }
+}
+function closeP(id){
+  const el = document.getElementById('p-'+id);
+  if(el) el.classList.remove('open');
+}
+document.querySelectorAll('.panel').forEach(p=>{
+  p.addEventListener('click', e=>{
+    if(e.target===p) closeP(p.id.replace('p-',''));
+  });
+});
+
+// ─── Navigation ───
+function goTo(idx){
+  scrollT = idx/(SECTIONS-1);
+}
+const compassLabels = ['📍 Entrance Hall','📍 About Me','📍 Project Gallery','📍 Skills Workshop','📍 Contact Room'];
+const mmLabels      = ['entrance','about me','projects','skills','contact'];
+function updateSection(s){
+  const i = Math.round(s*(SECTIONS-1));
+  if(i!==curSec){
+    curSec=i;
+    document.querySelectorAll('.snav').forEach((d,j)=>d.classList.toggle('active',j===i));
+    document.getElementById('compass').textContent = compassLabels[i]||compassLabels[0];
+    document.getElementById('mm-label').textContent = mmLabels[i]||mmLabels[0];
+    const qs = [QUIPS[0],QUIPS[1],QUIPS[2],QUIPS[3],QUIPS[4]];
+    say(qs[i]||qs[0]);
+    if(i===2 && !eggs.has('gallery')){ eggs.add('gallery'); setTimeout(()=>toast('Click a project frame on the walls!'),1200); }
+  }
+  document.getElementById('progress-bar').style.width = (s*100)+'%';
+}
+
+// ─── Scroll input ───
+document.addEventListener('wheel', e=>{
+  scrollT = clamp(scrollT + e.deltaY*0.0009, 0, 1);
+},{passive:true});
+let ts=0;
+document.addEventListener('touchstart',e=>{ts=e.touches[0].clientY;},{passive:true});
+document.addEventListener('touchmove',e=>{
+  const dy=ts-e.touches[0].clientY;
+  scrollT=clamp(scrollT+dy*0.003,0,1);
+  ts=e.touches[0].clientY;
+},{passive:true});
+// Keyboard
+document.addEventListener('keydown',e=>{
+  if(e.key==='ArrowDown'||e.key==='s') scrollT=clamp(scrollT+0.04,0,1);
+  if(e.key==='ArrowUp'  ||e.key==='w') scrollT=clamp(scrollT-0.04,0,1);
+  if(e.key==='Escape') document.querySelectorAll('.panel').forEach(p=>p.classList.remove('open'));
+});
+// Konami code
+let kk=[], KK='ArrowUp,ArrowUp,ArrowDown,ArrowDown,ArrowLeft,ArrowRight,ArrowLeft,ArrowRight,b,a'.split(',');
+document.addEventListener('keydown',e=>{
+  kk.push(e.key); if(kk.length>10) kk.shift();
+  if(kk.join(',')===KK.join(',')){ openP('konami'); if(!eggs.has('konami')){ eggs.add('konami'); toast('Konami code!'); } }
+});
+
+// ════════════════════════════════════════════════════════
+//   THREE.JS WORLD
+// ════════════════════════════════════════════════════════
+const renderer = new THREE.WebGLRenderer({canvas:document.getElementById('bg'),antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.setSize(W,H);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.setClearColor(0x0e0b06,1);
+
+const scene = new THREE.Scene();
+scene.fog = new THREE.FogExp2(0x0e0b06, 0.035);
+
+const camera = new THREE.PerspectiveCamera(68, W/H, 0.05, 140);
+camera.position.set(0,1.65,0);
+
+// ── Paper canvas texture ──
+function paperTex(w=256,h=256){
+  const c=document.createElement('canvas'); c.width=w; c.height=h;
+  const ctx=c.getContext('2d');
+  ctx.fillStyle='#ede8d6'; ctx.fillRect(0,0,w,h);
+  // noise
+  for(let i=0;i<w*h*0.3;i++){
+    const x=Math.random()*w, y=Math.random()*h;
+    const v=Math.floor(rnd(180,255));
+    ctx.fillStyle=`rgba(${v},${v-12},${v-24},0.25)`;
+    ctx.fillRect(x,y,2,2);
+  }
+  const t=new THREE.CanvasTexture(c);
+  t.wrapS=t.wrapT=THREE.RepeatWrapping;
+  t.repeat.set(4,4);
+  return t;
+}
+
+// ── Grid floor texture ──
+function gridTex(){
+  const c=document.createElement('canvas'); c.width=512; c.height=2048;
+  const ctx=c.getContext('2d');
+  ctx.fillStyle='#ede8d6'; ctx.fillRect(0,0,512,2048);
+  // main grid
+  ctx.strokeStyle='#c8bfaa'; ctx.lineWidth=1;
+  for(let x=0;x<512;x+=64){ ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,2048); ctx.stroke(); }
+  for(let y=0;y<2048;y+=64){ ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(512,y); ctx.stroke(); }
+  // random doodles
+  ctx.strokeStyle='#b0a89066'; ctx.lineWidth=1.5;
+  for(let i=0;i<8;i++){
+    ctx.beginPath();
+    ctx.moveTo(rnd(0,512), rnd(0,2048));
+    for(let j=0;j<4;j++) ctx.lineTo(rnd(0,512),rnd(0,2048));
+    ctx.stroke();
+  }
+  const t=new THREE.CanvasTexture(c);
+  t.wrapS=t.wrapT=THREE.RepeatWrapping;
+  t.repeat.set(1,6);
+  return t;
+}
+
+// ── Wall texture ──
+function wallTex(){
+  const c=document.createElement('canvas'); c.width=512; c.height=256;
+  const ctx=c.getContext('2d');
+  ctx.fillStyle='#e8e0cc'; ctx.fillRect(0,0,512,256);
+  // lined paper stripes
+  ctx.strokeStyle='#d0c8b0'; ctx.lineWidth=1;
+  for(let y=30;y<256;y+=30){ ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(512,y); ctx.stroke(); }
+  // red margin line
+  ctx.strokeStyle='#c0392b55'; ctx.lineWidth=2;
+  ctx.beginPath(); ctx.moveTo(70,0); ctx.lineTo(70,256); ctx.stroke();
+  const t=new THREE.CanvasTexture(c);
+  t.wrapS=t.wrapT=THREE.RepeatWrapping;
+  t.repeat.set(6,2);
+  return t;
+}
+
+const HL = 90; // hallway length
+
+// ── Floor ──
+const floorM = new THREE.Mesh(
+  new THREE.PlaneGeometry(6, HL),
+  new THREE.MeshLambertMaterial({map:gridTex()})
+);
+floorM.rotation.x=-Math.PI/2;
+floorM.position.set(0,0,-HL/2+3);
+floorM.receiveShadow=true;
+scene.add(floorM);
+
+// ── Ceiling ──
+const ceilTex = paperTex();
+const ceilM = new THREE.Mesh(
+  new THREE.PlaneGeometry(6.2, HL),
+  new THREE.MeshLambertMaterial({map:ceilTex,color:0xf0ebe0})
+);
+ceilM.rotation.x=Math.PI/2;
+ceilM.position.set(0,3.8,-HL/2+3);
+scene.add(ceilM);
+
+// ── Walls ──
+const wTex = wallTex();
+function addWall(x, ry){
+  const m=new THREE.Mesh(
+    new THREE.PlaneGeometry(HL,3.8),
+    new THREE.MeshLambertMaterial({map:wTex,color:0xe8e2d0})
+  );
+  m.rotation.y=ry; m.position.set(x,1.9,-HL/2+3); m.receiveShadow=true;
+  scene.add(m); return m;
+}
+addWall(-3, Math.PI/2);
+addWall( 3,-Math.PI/2);
+
+// ── Back wall ──
+const backW = new THREE.Mesh(
+  new THREE.PlaneGeometry(6,3.8),
+  new THREE.MeshLambertMaterial({color:0xd8d0bc})
+);
+backW.position.set(0,1.9,-HL+4);
+scene.add(backW);
+
+// ── Front wall (entrance) ──
+const frontW = new THREE.Mesh(
+  new THREE.PlaneGeometry(6,3.8),
+  new THREE.MeshLambertMaterial({color:0xc8c0ac})
+);
+frontW.rotation.y=Math.PI;
+frontW.position.set(0,1.9,4);
+scene.add(frontW);
+
+// ── Lights ──
+scene.add(new THREE.AmbientLight(0xffe8c8,0.55));
+const dirLight = new THREE.DirectionalLight(0xffddaa,0.4);
+dirLight.position.set(2,5,-10);
+scene.add(dirLight);
+
+const pendants=[];
+const pendantPositions = [0,-13,-27,-42,-57,-72,-85];
+pendantPositions.forEach((z,i)=>{
+  const l=new THREE.PointLight(0xffcc88,1.3,16);
+  l.position.set(0,3.3,z);
+  l.castShadow=true;
+  scene.add(l);
+  pendants.push({light:l, baseI:1.3, z, idx:i});
+
+  // Pendant body
+  const pb=new THREE.Mesh(
+    new THREE.CylinderGeometry(0.04,0.06,0.22,6),
+    new THREE.MeshToonMaterial({color:0x8b7355})
+  );
+  pb.position.set(0,3.6,z);
+  scene.add(pb);
+
+  const pg=new THREE.Mesh(
+    new THREE.SphereGeometry(0.14,8,6),
+    new THREE.MeshToonMaterial({color:0xfff4cc,transparent:true,opacity:.85})
+  );
+  pg.position.set(0,3.28,z);
+  scene.add(pg);
+});
+
+// ── Baseboards ──
+[-2.95,2.95].forEach(x=>{
+  const bb=new THREE.Mesh(
+    new THREE.BoxGeometry(0.06,0.14,HL),
+    new THREE.MeshLambertMaterial({color:0xc8b898})
+  );
+  bb.position.set(x,0.07,-HL/2+3);
+  scene.add(bb);
+});
+
+// ════════════════════════════════════════════════════════
+//   SPRITE HELPER
+// ════════════════════════════════════════════════════════
+function makeSprite(drawFn, sw=300, sh=300){
+  const c=document.createElement('canvas'); c.width=sw; c.height=sh;
+  const ctx=c.getContext('2d');
+  drawFn(ctx,sw,sh);
+  const mat=new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthTest:false});
+  return new THREE.Sprite(mat);
+}
+function rRect(ctx,x,y,w,h,r){
+  ctx.beginPath();
+  ctx.moveTo(x+r,y); ctx.lineTo(x+w-r,y); ctx.quadraticCurveTo(x+w,y,x+w,y+r);
+  ctx.lineTo(x+w,y+h-r); ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h);
+  ctx.lineTo(x+r,y+h); ctx.quadraticCurveTo(x,y+h,x,y+h-r);
+  ctx.lineTo(x,y+r); ctx.quadraticCurveTo(x,y,x+r,y);
+  ctx.closePath();
+}
+
+// ════════════════════════════════════════════════════════
+//   SECTION SIGNS (wall-mounted)
+// ════════════════════════════════════════════════════════
+const signDefs=[
+  {text:'WELCOME',sub:'step inside →',z:2,  side:0,  color:'#2c5f8a',bg:'#deeaf4'},
+  {text:'ABOUT ME',sub:'who is this guy?',z:-13,side:-1,color:'#c0392b',bg:'#fce4e4'},
+  {text:'PROJECTS',sub:'things I shipped',z:-26,side:1, color:'#4a7c59',bg:'#dff0e4'},
+  {text:'SKILLS',sub:'the toolbox',z:-42,side:-1,color:'#6b4c8a',bg:'#f0e6f8'},
+  {text:'CONTACT',sub:"let's talk!",z:-56,side:1, color:'#c0392b',bg:'#fce4e4'},
+];
+signDefs.forEach(s=>{
+  const spr=makeSprite((ctx,w,h)=>{
+    // shadow
+    ctx.fillStyle='rgba(0,0,0,.12)'; rRect(ctx,12,12,w-16,h-16,10); ctx.fill();
+    // bg
+    ctx.fillStyle=s.bg; rRect(ctx,8,8,w-16,h-16,10); ctx.fill();
+    // border (hand-drawn double)
+    ctx.strokeStyle=s.color; ctx.lineWidth=4;
+    rRect(ctx,8,8,w-16,h-16,10); ctx.stroke();
+    ctx.strokeStyle=s.color+'88'; ctx.lineWidth=1.5;
+    rRect(ctx,14,14,w-28,h-28,7); ctx.stroke();
+    // pin dot
+    ctx.fillStyle=s.color; ctx.beginPath(); ctx.arc(w/2,16,5,0,Math.PI*2); ctx.fill();
+    // title
+    ctx.font=`bold 38px Caveat,cursive`; ctx.fillStyle=s.color;
+    ctx.textAlign='center'; ctx.fillText(s.text,w/2,h/2+4);
+    // sub
+    ctx.font=`24px Patrick Hand,cursive`; ctx.fillStyle=s.color+'cc';
+    ctx.fillText(s.sub,w/2,h/2+34);
+  },300,130);
+  spr.scale.set(2.4,1.04,1);
+  const px = s.side===0 ? 0 : s.side*2.3;
+  spr.position.set(px, 2.8, s.z);
+  if(s.side!==0){ spr.position.x = s.side*2.62; }
+  scene.add(spr);
+});
+
+// ════════════════════════════════════════════════════════
+//   FLOATING DOODLE OBJECTS
+// ════════════════════════════════════════════════════════
+function drawStar(ctx,w,h){
+  ctx.clearRect(0,0,w,h);
+  ctx.strokeStyle='#e8b84b'; ctx.lineWidth=3.5; ctx.lineJoin='round';
+  ctx.beginPath();
+  for(let i=0;i<5;i++){
+    const a=i*4*Math.PI/5-Math.PI/2, b=a+2*Math.PI/5;
+    ctx.moveTo(w/2+60*Math.cos(a),h/2+60*Math.sin(a));
+    ctx.lineTo(w/2+24*Math.cos(a+Math.PI/5),h/2+24*Math.sin(a+Math.PI/5));
+    ctx.lineTo(w/2+60*Math.cos(b),h/2+60*Math.sin(b));
+  }
+  ctx.stroke();
+  ctx.fillStyle='#e8b84b44'; ctx.fill();
+}
+function drawGear(ctx,w,h){
+  ctx.clearRect(0,0,w,h);
+  ctx.strokeStyle='#6b4c8a'; ctx.lineWidth=3; ctx.lineJoin='round';
+  const teeth=8;
+  ctx.beginPath();
+  for(let i=0;i<teeth*2;i++){
+    const r=i%2===0?68:50, a=i*Math.PI/teeth;
+    i===0?ctx.moveTo(w/2+r*Math.cos(a),h/2+r*Math.sin(a)):ctx.lineTo(w/2+r*Math.cos(a),h/2+r*Math.sin(a));
+  }
+  ctx.closePath(); ctx.stroke();
+  ctx.beginPath(); ctx.arc(w/2,h/2,18,0,Math.PI*2); ctx.stroke();
+}
+function drawBrain(ctx,w,h){
+  ctx.clearRect(0,0,w,h);
+  ctx.strokeStyle='#c0392b'; ctx.lineWidth=3.5; ctx.lineJoin='round';
+  ctx.beginPath();
+  ctx.moveTo(w/2,55);
+  ctx.bezierCurveTo(w/2+44,35,w/2+74,75,w/2+60,108);
+  ctx.bezierCurveTo(w/2+78,130,w/2+55,162,w/2+24,157);
+  ctx.bezierCurveTo(w/2+14,172,w/2-14,172,w/2-24,157);
+  ctx.bezierCurveTo(w/2-55,162,w/2-78,130,w/2-60,108);
+  ctx.bezierCurveTo(w/2-74,75,w/2-44,35,w/2,55);
+  ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(w/2,55); ctx.lineTo(w/2,157); ctx.stroke();
+  // gyri
+  ctx.strokeStyle='#c0392b88';
+  ctx.beginPath(); ctx.bezierCurveTo(w/2-20,90,w/2+20,110,w/2-20,130); ctx.stroke();
+}
+function drawBolt(ctx,w,h){
+  ctx.clearRect(0,0,w,h);
+  ctx.strokeStyle='#e8b84b'; ctx.lineWidth=4.5; ctx.lineJoin='round';
+  ctx.beginPath(); ctx.moveTo(120,28); ctx.lineTo(78,108); ctx.lineTo(110,108); ctx.lineTo(80,175); ctx.stroke();
+  ctx.fillStyle='#e8b84b33'; ctx.fill();
+}
+function drawEye(ctx,w,h){
+  ctx.clearRect(0,0,w,h);
+  ctx.strokeStyle='#2c5f8a'; ctx.lineWidth=3.5;
+  ctx.beginPath();
+  ctx.moveTo(28,h/2);
+  ctx.bezierCurveTo(62,45,138,45,172,h/2);
+  ctx.bezierCurveTo(138,155,62,155,28,h/2);
+  ctx.stroke();
+  ctx.beginPath(); ctx.arc(w/2,h/2,28,0,Math.PI*2); ctx.strokeStyle='#2c5f8a'; ctx.stroke();
+  ctx.beginPath(); ctx.arc(w/2,h/2,12,0,Math.PI*2); ctx.fillStyle='#2c5f8a'; ctx.fill();
+  ctx.beginPath(); ctx.arc(w/2+6,h/2-5,4,0,Math.PI*2); ctx.fillStyle='#fff8'; ctx.fill();
+}
+function drawRocket(ctx,w,h){
+  ctx.clearRect(0,0,w,h);
+  ctx.strokeStyle='#4a7c59'; ctx.lineWidth=3.5; ctx.lineJoin='round';
+  ctx.beginPath(); ctx.moveTo(w/2,28); ctx.bezierCurveTo(w/2+36,55,w/2+36,110,w/2+14,132); ctx.lineTo(w/2-14,132); ctx.bezierCurveTo(w/2-36,110,w/2-36,55,w/2,28); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(w/2-14,132); ctx.lineTo(w/2-26,164); ctx.lineTo(w/2,148); ctx.lineTo(w/2+26,164); ctx.lineTo(w/2+14,132); ctx.stroke();
+  ctx.beginPath(); ctx.arc(w/2,90,10,0,Math.PI*2); ctx.strokeStyle='#4a7c59bb'; ctx.stroke();
+}
+function drawSpiral(ctx,w,h){
+  ctx.clearRect(0,0,w,h);
+  ctx.strokeStyle='#c0392b'; ctx.lineWidth=3;
+  ctx.beginPath();
+  for(let i=0;i<200;i++){
+    const a=i*0.12, r=4+i*0.42;
+    const x=w/2+r*Math.cos(a), y=h/2+r*Math.sin(a);
+    i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);
+  }
+  ctx.stroke();
+}
+function drawDiamond(ctx,w,h){
+  ctx.clearRect(0,0,w,h);
+  ctx.strokeStyle='#2c5f8a'; ctx.lineWidth=3.5; ctx.lineJoin='round';
+  ctx.beginPath(); ctx.moveTo(w/2,22); ctx.lineTo(w/2+68,h/2); ctx.lineTo(w/2,h-22); ctx.lineTo(w/2-68,h/2); ctx.closePath();
+  ctx.stroke(); ctx.fillStyle='#2c5f8a22'; ctx.fill();
+  ctx.beginPath(); ctx.moveTo(w/2,22); ctx.lineTo(w/2,h-22); ctx.moveTo(w/2-68,h/2); ctx.lineTo(w/2+68,h/2); ctx.stroke();
+}
+function drawCloud(ctx,w,h){
+  ctx.clearRect(0,0,w,h);
+  ctx.strokeStyle='#8b7355'; ctx.lineWidth=3.5; ctx.fillStyle='rgba(245,240,232,.6)';
+  ctx.beginPath();
+  ctx.arc(w/2,h/2,36,Math.PI,0);
+  ctx.arc(w/2+30,h/2+8,24,Math.PI+.3,0);
+  ctx.arc(w/2-30,h/2+8,26,Math.PI-.3,0);
+  ctx.arc(w/2,h/2+16,34,0,Math.PI);
+  ctx.closePath(); ctx.fill(); ctx.stroke();
+}
+
+const doodleFns=[drawStar,drawGear,drawBrain,drawBolt,drawEye,drawRocket,drawSpiral,drawDiamond,drawCloud];
+const floaters=[];
+const floaterCount=22;
+for(let i=0;i<floaterCount;i++){
+  const fn=doodleFns[i%doodleFns.length];
+  const spr=makeSprite(fn,200,200);
+  const side=Math.random()>.5?1:-1;
+  const z=-3-i*3.8;
+  const y=rnd(.7,3.2);
+  const x=side*rnd(1.2,2.6);
+  spr.scale.set(rnd(.45,.8),rnd(.45,.8),1);
+  spr.position.set(x,y,z);
+  spr.userData={bY:y,bX:x,spd:rnd(.4,1.1),amp:rnd(.06,.15),ph:Math.random()*Math.PI*2,clickable:true};
+  scene.add(spr);
+  floaters.push(spr);
+}
+
+// ════════════════════════════════════════════════════════
+//   PROJECT FRAMES (clickable wall art)
+// ════════════════════════════════════════════════════════
+const frameDefs=[
+  {label:'🤖 AI Agent',     color:'#6b4c8a',bg:'#f0e6f8',panel:'projects',z:-26,side:-1,y:2.0},
+  {label:'🌐 3D Portfolio', color:'#4a7c59',bg:'#dff0e4',panel:'projects',z:-30,side:1, y:2.0},
+  {label:'📱 GoNative APK', color:'#c0392b',bg:'#fce4e4',panel:'projects',z:-34,side:-1,y:2.0},
+  {label:'⚡ Zapier Flow',  color:'#2c5f8a',bg:'#deeaf4',panel:'skills',  z:-43,side:1, y:2.0},
+  {label:'🔍 SEO Agent',    color:'#e8b84b',bg:'#fdf4d4',panel:'projects',z:-47,side:-1,y:2.0},
+  {label:'🏫 Cyber World',  color:'#4a7c59',bg:'#dff0e4',panel:'projects',z:-50,side:1, y:2.0},
+];
+const clickables=[];
+frameDefs.forEach(f=>{
+  const spr=makeSprite((ctx,w,h)=>{
+    // frame shadow
+    ctx.fillStyle='rgba(0,0,0,.15)'; rRect(ctx,14,14,w-18,h-18,6); ctx.fill();
+    // frame bg
+    ctx.fillStyle=f.bg; rRect(ctx,8,8,w-16,h-16,6); ctx.fill();
+    // outer border thick
+    ctx.strokeStyle='#1a1208'; ctx.lineWidth=5;
+    rRect(ctx,8,8,w-16,h-16,6); ctx.stroke();
+    // inner border thin
+    ctx.strokeStyle=f.color; ctx.lineWidth=2;
+    rRect(ctx,18,18,w-36,h-36,4); ctx.stroke();
+    // sketch lines
+    ctx.strokeStyle=f.color+'66'; ctx.lineWidth=1.5;
+    for(let i=0;i<5;i++){
+      ctx.beginPath(); ctx.moveTo(28,44+i*18); ctx.lineTo(w-28,44+i*18); ctx.stroke();
+    }
+    // diagonal hatch corner
+    ctx.strokeStyle=f.color+'44'; ctx.lineWidth=1;
+    for(let d=-40;d<80;d+=12){
+      ctx.beginPath(); ctx.moveTo(22+d,22); ctx.lineTo(22,22+d); ctx.stroke();
+    }
+    // label
+    ctx.font=`bold 26px Caveat,cursive`; ctx.fillStyle='#1a1208';
+    ctx.textAlign='center'; ctx.fillText(f.label,w/2,h-28);
+    // click hint
+    ctx.font=`16px Patrick Hand,cursive`; ctx.fillStyle='#8b7355';
+    ctx.fillText('click to open →',w/2,h-10);
+  },280,190);
+  spr.scale.set(1.55,1.05,1);
+  spr.position.set(f.side*2.62, f.y, f.z);
+  spr.userData={clickable:true,panel:f.panel,label:f.label,isFrame:true};
+  scene.add(spr);
+  clickables.push(spr);
+});
+
+// ════════════════════════════════════════════════════════
+//   GUIDE CHARACTER  (walks ahead of camera)
+// ════════════════════════════════════════════════════════
+const charG=new THREE.Group();
+scene.add(charG);
+
+// Body
+const bodyM=new THREE.Mesh(
+  new THREE.CylinderGeometry(.17,.2,.45,8),
+  new THREE.MeshToonMaterial({color:0xf5c842})
+);
+bodyM.castShadow=true;
+charG.add(bodyM);
+
+// Head
+const headM=new THREE.Mesh(
+  new THREE.SphereGeometry(.22,12,12),
+  new THREE.MeshToonMaterial({color:0xf5c842})
+);
+headM.position.y=.44;
+headM.castShadow=true;
+charG.add(headM);
+
+// Face features
+const eyeMat=new THREE.MeshBasicMaterial({color:0xffffff});
+const pupilMat=new THREE.MeshBasicMaterial({color:0x1a1208});
+[-0.08,0.08].forEach(x=>{
+  const eye=new THREE.Mesh(new THREE.SphereGeometry(.055,8,8),eyeMat);
+  eye.position.set(x,.46,.18); charG.add(eye);
+  const p=new THREE.Mesh(new THREE.SphereGeometry(.03,6,6),pupilMat);
+  p.position.set(x*.95,.455,.21); charG.add(p);
+});
+// Smile sprite
+const smileS=makeSprite((ctx,w,h)=>{
+  ctx.clearRect(0,0,w,h);
+  ctx.strokeStyle='#1a1208'; ctx.lineWidth=4; ctx.lineCap='round';
+  ctx.beginPath(); ctx.arc(w/2,h/2,40,0,Math.PI); ctx.stroke();
+},80,80);
+smileS.scale.set(.14,.07,1);
+smileS.position.set(0,.39,.2);
+charG.add(smileS);
+
+// Beret hat
+const beretM=new THREE.Mesh(
+  new THREE.SphereGeometry(.18,10,5,0,Math.PI*2,0,Math.PI/2),
+  new THREE.MeshToonMaterial({color:0xc0392b})
+);
+beretM.position.set(.04,.62,-.02);
+charG.add(beretM);
+
+// Pencil
+const pencilG=new THREE.Group();
+const pencilBody=new THREE.Mesh(
+  new THREE.CylinderGeometry(.024,.018,.52,6),
+  new THREE.MeshToonMaterial({color:0xf5a623})
+);
+const pencilTip=new THREE.Mesh(
+  new THREE.ConeGeometry(.018,.1,6),
+  new THREE.MeshToonMaterial({color:0xffe4c4})
+);
+pencilTip.position.y=-.31;
+pencilG.add(pencilBody,pencilTip);
+pencilG.rotation.z=Math.PI/4;
+pencilG.position.set(.3,.22,0);
+charG.add(pencilG);
+
+// Arms
+[-1,1].forEach(s=>{
+  const arm=new THREE.Mesh(
+    new THREE.CylinderGeometry(.06,.05,.28,6),
+    new THREE.MeshToonMaterial({color:0xf5c842})
+  );
+  arm.position.set(s*.22,.08,0);
+  arm.rotation.z=s*Math.PI/5;
+  arm.userData={side:s};
+  charG.add(arm);
+});
+
+charG.position.set(1.3,.55,-2);
+
+// ════════════════════════════════════════════════════════
+//   DECORATIVE PROPS
+// ════════════════════════════════════════════════════════
+
+// Bulletin board sprites (left wall, about section)
+const bboard=makeSprite((ctx,w,h)=>{
+  ctx.fillStyle='#c8a87a'; rRect(ctx,5,5,w-10,h-10,4); ctx.fill();
+  ctx.strokeStyle='#1a1208'; ctx.lineWidth=3; rRect(ctx,5,5,w-10,h-10,4); ctx.stroke();
+  // pinned notes
+  const notes=[
+    {x:20,y:20,w:80,h:55,c:'#fdf4d4',txt:'Open to\nremote!'},
+    {x:115,y:15,w:90,h:50,c:'#fce4e4',txt:'E-Promotix\nfounder'},
+    {x:18,y:90,w:100,h:48,c:'#dff0e4',txt:'Rajahmundry\n🇮🇳'},
+    {x:130,y:78,w:80,h:55,c:'#deeaf4',txt:'AI Agent\nBuilder'},
+    {x:60,y:155,w:100,h:48,c:'#f0e6f8',txt:'3D Web Dev'},
+  ];
+  notes.forEach(n=>{
+    ctx.fillStyle=n.c; rRect(ctx,n.x,n.y,n.w,n.h,4); ctx.fill();
+    ctx.strokeStyle='#1a1208bb'; ctx.lineWidth=1.5; rRect(ctx,n.x,n.y,n.w,n.h,4); ctx.stroke();
+    // pin
+    ctx.fillStyle='#c0392b'; ctx.beginPath(); ctx.arc(n.x+n.w/2,n.y+5,4,0,Math.PI*2); ctx.fill();
+    ctx.font='14px Caveat,cursive'; ctx.fillStyle='#1a1208'; ctx.textAlign='center';
+    const lines=n.txt.split('\n');
+    lines.forEach((l,i)=>ctx.fillText(l,n.x+n.w/2,n.y+28+i*16));
+  });
+},250,220);
+bboard.scale.set(1.9,1.68,1);
+bboard.position.set(-2.58,2.1,-14);
+scene.add(bboard);
+
+// Skills shelf sprite (right wall)
+const shelf=makeSprite((ctx,w,h)=>{
+  // shelf board
+  ctx.fillStyle='#a0785a'; ctx.fillRect(0,h-30,w,22); 
+  ctx.strokeStyle='#1a1208'; ctx.lineWidth=2; ctx.strokeRect(0,h-30,w,22);
+  // books
+  const books=[
+    {c:'#2c5f8a',l:'THREE.JS'},
+    {c:'#c0392b',l:'GSAP'},
+    {c:'#4a7c59',l:'n8n'},
+    {c:'#6b4c8a',l:'Claude'},
+    {c:'#e8b84b',l:'Zapier'},
+    {c:'#4a7c59',l:'Netlify'},
+  ];
+  books.forEach((b,i)=>{
+    const x=10+i*48, bw=38, bh=60+Math.sin(i)*8;
+    ctx.fillStyle=b.c; rRect(ctx,x,h-30-bh,bw,bh,2); ctx.fill();
+    ctx.strokeStyle='#1a120888'; ctx.lineWidth=1.5; rRect(ctx,x,h-30-bh,bw,bh,2); ctx.stroke();
+    ctx.save(); ctx.translate(x+bw/2,h-30-bh/2); ctx.rotate(-Math.PI/2);
+    ctx.font='bold 11px Caveat,cursive'; ctx.fillStyle='#fff'; ctx.textAlign='center';
+    ctx.fillText(b.l,0,4); ctx.restore();
+  });
+},310,100);
+shelf.scale.set(2.1,.68,1);
+shelf.position.set(2.58,1.3,-42);
+scene.add(shelf);
+
+// Door at end
+const doorS=makeSprite((ctx,w,h)=>{
+  // door frame
+  ctx.fillStyle='#c8a87a'; rRect(ctx,20,10,w-40,h-10,6); ctx.fill();
+  ctx.strokeStyle='#1a1208'; ctx.lineWidth=4; rRect(ctx,20,10,w-40,h-10,6); ctx.stroke();
+  // door panels
+  ctx.fillStyle='#d4b896';
+  [[30,20,w-60,h/2-15],[30,h/2+5,w-60,h/2-20]].forEach(([x,y,pw,ph])=>{
+    rRect(ctx,x,y,pw,ph,3); ctx.fill();
+    ctx.strokeStyle='#1a120866'; ctx.lineWidth=1.5; rRect(ctx,x,y,pw,ph,3); ctx.stroke();
+  });
+  // knob
+  ctx.fillStyle='#e8b84b'; ctx.beginPath(); ctx.arc(w-46,h/2+30,8,0,Math.PI*2); ctx.fill();
+  ctx.strokeStyle='#1a1208'; ctx.lineWidth=1.5; ctx.stroke();
+  // CONTACT text
+  ctx.font='bold 22px Caveat,cursive'; ctx.fillStyle='#c0392b'; ctx.textAlign='center';
+  ctx.fillText('CONTACT ROOM',w/2,16);
+},200,320);
+doorS.scale.set(1.4,2.24,1);
+doorS.position.set(0,1.9,-84);
+doorS.userData={clickable:true,panel:'contact',label:'Contact Room',isFrame:false};
+scene.add(doorS);
+clickables.push(doorS);
+
+// ════════════════════════════════════════════════════════
+//   PARTICLES
+// ════════════════════════════════════════════════════════
+const PC=100;
+const pGeo=new THREE.BufferGeometry();
+const pPos=new Float32Array(PC*3);
+for(let i=0;i<PC;i++){
+  pPos[i*3]=rnd(-2.5,2.5); pPos[i*3+1]=rnd(.1,3.7); pPos[i*3+2]=rnd(-2,-HL+2);
+}
+pGeo.setAttribute('position',new THREE.BufferAttribute(pPos,3));
+const pMat=new THREE.PointsMaterial({color:0xffe8a0,size:.038,transparent:true,opacity:.65});
+scene.add(new THREE.Points(pGeo,pMat));
+
+// ════════════════════════════════════════════════════════
+//   RAYCASTER
+// ════════════════════════════════════════════════════════
+const rc=new THREE.Raycaster();
+const mv=new THREE.Vector2();
+const allClickables=[...clickables,...floaters];
+document.addEventListener('click', e=>{
+  if(e.target.closest('.panel,.hud-logo,.snav,#minimap')) return;
+  mv.x=(e.clientX/W)*2-1;
+  mv.y=-(e.clientY/H)*2+1;
+  rc.setFromCamera(mv,camera);
+  const hits=rc.intersectObjects(allClickables);
+  if(hits.length){
+    const obj=hits[0].object;
+    if(obj.userData.isFrame||obj.userData.panel){
+      openP(obj.userData.panel);
+      say('📂 '+obj.userData.label);
+    } else if(obj.userData.clickable){
+      if(!eggs.has('floater')){ eggs.add('floater'); openP('egg'); toast('Secret room unlocked!'); }
+      else toast('You found a doodle!');
+    }
+  }
+});
+
+// ════════════════════════════════════════════════════════
+//   MINIMAP RENDERER
+// ════════════════════════════════════════════════════════
+const mmC=document.getElementById('mmcanvas');
+const mmCtx=mmC.getContext('2d');
+function drawMinimap(){
+  const mw=mmC.width, mh=mmC.height;
+  mmCtx.clearRect(0,0,mw,mh);
+  mmCtx.fillStyle='#f5f0e8'; mmCtx.fillRect(0,0,mw,mh);
+  // hallway outline
+  mmCtx.strokeStyle='#8b7355'; mmCtx.lineWidth=1.5;
+  mmCtx.strokeRect(8,4,mw-16,mh-8);
+  mmCtx.strokeRect(16,4,mw-32,mh-8);
+  // section markers
+  const sectionZ=[0,.14,.29,.47,.62];
+  sectionZ.forEach((sz,i)=>{
+    const sy=4+(sz*(mh-8));
+    mmCtx.strokeStyle='#c8bfaa'; mmCtx.lineWidth=1;
+    mmCtx.beginPath(); mmCtx.moveTo(8,sy); mmCtx.lineTo(mw-8,sy); mmCtx.stroke();
+    mmCtx.font='7px Caveat,cursive'; mmCtx.fillStyle='#8b7355';
+    mmCtx.textAlign='left'; mmCtx.fillText(['E','A','P','S','C'][i],2,sy+3);
+  });
+  // player dot
+  const py=4+(scrollC*(mh-8));
+  mmCtx.fillStyle='#c0392b';
+  mmCtx.beginPath(); mmCtx.arc(mw/2,py,4,0,Math.PI*2); mmCtx.fill();
+  mmCtx.strokeStyle='#1a1208'; mmCtx.lineWidth=1; mmCtx.stroke();
+}
+
+// ════════════════════════════════════════════════════════
+//   SECTION OVERLAY (2D canvas)
+// ════════════════════════════════════════════════════════
+const secOv=document.getElementById('sec-overlay');
+secOv.width=W; secOv.height=H;
+const soc=secOv.getContext('2d');
+
+const secData=[
+  {title:'Welcome to My Mind',sub:'Scroll ↓ or press ↑↓ to explore',accent:'#f5f0e8'},
+  {title:'About Me',sub:'Click the bulletin board on the left →',accent:'#deeaf4'},
+  {title:'Project Gallery',sub:'Click the frames hanging on the walls!',accent:'#fdf4d4'},
+  {title:'Skills Workshop',sub:'All the tools in the toolbox',accent:'#f0e6f8'},
+  {title:"Let's Talk",sub:'Click the door or the KMT sign above',accent:'#dff0e4'},
+];
+
+// Section-specific click hints (HTML overlays)
+const secActions=[
+  {label:'Open About Me',fn:()=>openP('about')},
+  {label:'Open About Me',fn:()=>openP('about')},
+  {label:'See All Projects',fn:()=>openP('projects')},
+  {label:'See All Skills',fn:()=>openP('skills')},
+  {label:'Open Contact',fn:()=>openP('contact')},
+];
+
+// 2D overlay HUD button
+let hudBtn=null;
+function updateHudBtn(idx){
+  if(hudBtn) hudBtn.remove();
+  const sd=secActions[idx];
+  hudBtn=document.createElement('button');
+  hudBtn.textContent=sd.label+' ✏';
+  hudBtn.style.cssText=`
+    position:fixed;bottom:3.2rem;right:1.4rem;z-index:303;
+    background:var(--paper);border:2.5px solid var(--ink);
+    border-radius:6px;padding:.45rem 1.1rem;
+    font-family:'Caveat',cursive;font-size:1.1rem;color:var(--ink);
+    cursor:pointer;box-shadow:3px 3px 0 var(--ink);
+    transition:transform .15s,box-shadow .15s;
+  `;
+  hudBtn.onmouseenter=()=>{hudBtn.style.transform='translate(-2px,-2px)';hudBtn.style.boxShadow='5px 5px 0 var(--ink)';};
+  hudBtn.onmouseleave=()=>{hudBtn.style.transform='';hudBtn.style.boxShadow='3px 3px 0 var(--ink)';};
+  hudBtn.onclick=sd.fn;
+  document.body.appendChild(hudBtn);
+}
+updateHudBtn(0);
+
+function drawSecOverlay(){
+  soc.clearRect(0,0,W,H);
+  const s=scrollC;
+  const exactI=s*(SECTIONS-1);
+  const i=Math.round(exactI);
+  const frac=Math.abs(exactI-i);
+  const alpha=Math.max(0,1-frac*2.8);
+  if(!secData[i]||alpha<.01) return;
+  const d=secData[i];
+
+  soc.save();
+  soc.globalAlpha=alpha;
+
+  // Title banner at bottom
+  const fs=clamp(W*.042,20,42);
+  soc.font=`bold ${fs}px Caveat,cursive`;
+  soc.textAlign='center';
+  const tw=soc.measureText(d.title).width;
+
+  // Banner bg
+  soc.fillStyle='rgba(10,8,4,.55)';
+  const bx=W/2-tw/2-18, by=H*.84-fs-4;
+  const bw=tw+36, bh=fs+34;
+  soc.beginPath();
+  soc.moveTo(bx+8,by); soc.lineTo(bx+bw-8,by);
+  soc.quadraticCurveTo(bx+bw,by,bx+bw,by+8);
+  soc.lineTo(bx+bw,by+bh-8);
+  soc.quadraticCurveTo(bx+bw,by+bh,bx+bw-8,by+bh);
+  soc.lineTo(bx+8,by+bh); soc.quadraticCurveTo(bx,by+bh,bx,by+bh-8);
+  soc.lineTo(bx,by+8); soc.quadraticCurveTo(bx,by,bx+8,by);
+  soc.closePath(); soc.fill();
+
+  // Title text
+  soc.fillStyle=d.accent;
+  soc.shadowColor='rgba(0,0,0,.5)'; soc.shadowBlur=8;
+  soc.fillText(d.title, W/2, H*.84);
+
+  // Sub
+  soc.font=`${clamp(W*.022,13,21)}px Patrick Hand,cursive`;
+  soc.fillStyle='rgba(245,240,232,.72)';
+  soc.shadowBlur=4;
+  soc.fillText(d.sub, W/2, H*.84+clamp(W*.032,16,28));
+
+  soc.restore();
+}
+
+// ════════════════════════════════════════════════════════
+//   MAIN LOOP
+// ════════════════════════════════════════════════════════
+const clock=new THREE.Clock();
+let prevSec=-1;
+
+function animate(){
+  requestAnimationFrame(animate);
+  const t=clock.getElapsedTime();
+
+  // Smooth scroll
+  scrollC=lerp(scrollC,scrollT,.065);
+
+  // Camera path — travel down hallway
+  const camDist=scrollC*(HL-8);
+  const camSwayX=Math.sin(t*.22)*.06;
+  const camBobY=Math.sin(t*.44)*.03;
+  camera.position.x=camSwayX;
+  camera.position.y=1.65+camBobY;
+  camera.position.z=-camDist;
+  camera.lookAt(camSwayX*.4, 1.65+camBobY*.5, -camDist-5);
+
+  // Section update
+  updateSection(scrollC);
+  if(curSec!==prevSec){ updateHudBtn(curSec); prevSec=curSec; }
+
+  // Floaters
+  floaters.forEach(f=>{
+    f.position.y=f.userData.bY+Math.sin(t*f.userData.spd+f.userData.ph)*f.userData.amp;
+    f.position.x=f.userData.bX+Math.cos(t*f.userData.spd*.55+f.userData.ph)*f.userData.amp*.5;
+    f.material.rotation=Math.sin(t*f.userData.spd*.3)*.15;
+  });
+
+  // Character walk
+  const charZ=-camDist-1.6+Math.sin(t*.65)*.06;
+  charG.position.x=1.25+Math.sin(t*.48)*.1;
+  charG.position.y=.55+Math.abs(Math.sin(t*2.8))*.075;
+  charG.position.z=charZ;
+  charG.rotation.y=Math.sin(t*.38)*.22-.42;
+  headM.position.y=.44+Math.sin(t*1.1)*.018;
+  // blink
+  const blink=Math.sin(t*4.1+2)>.965;
+  headM.scale.y=blink?.08:1;
+  // pencil wave
+  pencilG.rotation.z=Math.PI/4+Math.sin(t*1.8)*.18;
+
+  // Pendant flicker
+  pendants.forEach((p,i)=>{
+    p.light.intensity=p.baseI+Math.sin(t*1.6+i*.9)*.07;
+  });
+
+  // Particles
+  const pa=pGeo.attributes.position.array;
+  for(let i=0;i<PC;i++){
+    pa[i*3+1]+=.0025;
+    pa[i*3]+=Math.sin(t*.5+i)*.0008;
+    if(pa[i*3+1]>3.7) pa[i*3+1]=.05;
+  }
+  pGeo.attributes.position.needsUpdate=true;
+
+  // Scroll hint fade
+  const sh=document.getElementById('scroll-hint');
+  sh.style.opacity=Math.max(0,1-scrollC*12).toString();
+
+  // Minimap
+  drawMinimap();
+
+  // Overlay
+  drawSecOverlay();
+
+  renderer.render(scene,camera);
+}
+
+// ════════════════════════════════════════════════════════
+//   RESIZE
+// ════════════════════════════════════════════════════════
+window.addEventListener('resize',()=>{
+  W=WW(); H=WH();
+  camera.aspect=W/H;
+  camera.updateProjectionMatrix();
+  renderer.setSize(W,H);
+  secOv.width=W; secOv.height=H;
+});
+
+// ════════════════════════════════════════════════════════
+//   LOADING
+// ════════════════════════════════════════════════════════
+const lbar=document.getElementById('lbar');
+const lmsg=document.getElementById('lmsg');
+const lmsgs=[
+  '✏ sketching the hallways…',
+  '🎨 painting the paper walls…',
+  '⭐ hiding easter eggs…',
+  '🤖 waking up the guide character…',
+  '🚀 opening the sketchbook!'
+];
+let lp=0;
+const lInt=setInterval(()=>{
+  lp+=rnd(10,18);
+  lbar.style.width=Math.min(lp,100)+'%';
+  lmsg.textContent=lmsgs[Math.floor(lp/22)]||lmsgs[4];
+  if(lp>=100){
+    clearInterval(lInt);
+    setTimeout(()=>{
+      const loader=document.getElementById('loader');
+      loader.classList.add('fade');
+      setTimeout(()=>{ loader.style.display='none'; say(QUIPS[0]); },750);
+    },350);
+  }
+},75);
+
+// Start
+animate();
+</script>
+</body>
+</html>
